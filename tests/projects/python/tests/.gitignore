@@ -1,0 +1,5 @@
+# Generated test files — produced by running the tdd-guide skill against inputs.
+# Never commit these. The canonical expected outputs live in tests/expected/python/.
+# The LLM judge (scripts/llm_judge.py) compares skill output against those expected files.
+*.py
+!__init__.py

@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+target/
+*.class
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Local scratch / dev notes — not for the repo
+Feedback.md
+Docs.md
+Generate_Coverage.md
+transferLimitService.test.ts
+assets/
+references/

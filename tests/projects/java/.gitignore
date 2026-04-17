@@ -1,0 +1,8 @@
+# Generated test files — produced by running the tdd-guide skill against inputs.
+# Never commit these. The canonical expected outputs live in tests/expected/java/.
+# The LLM judge (tests/judge/llm_judge.py) compares skill output against those expected files.
+src/test/java/**/*.java
+
+# But DO track the JUnit 4 category marker interfaces — these are permanent harness support files,
+# not generated output. They must exist for @Category(HappyPath.class) etc. to compile.
+!src/test/java/com/example/tdd/categories/*.java

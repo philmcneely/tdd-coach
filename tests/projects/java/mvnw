@@ -1,0 +1,47 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Maven Start Up Batch script
+# ----------------------------------------------------------------------------
+
+# Determine the project root by looking for .mvn directory
+find_maven_project_basedir() {
+  BASEDIR=`pwd`
+  WDIR=`pwd`
+  while [ "$WDIR" != '/' ] ; do
+    if [ -d "$WDIR"/.mvn ] ; then
+      BASEDIR=$WDIR
+      break
+    fi
+    WDIR=`dirname "$WDIR"`
+  done
+  echo "$BASEDIR"
+}
+
+BASEDIR=`find_maven_project_basedir`
+MVNW_REPOURL="${MVNW_REPOURL:-https://repo.maven.apache.org/maven2}"
+MAVEN_WRAPPER_PROPERTIES="$BASEDIR/.mvn/wrapper/maven-wrapper.properties"
+
+# Read distributionUrl from properties
+distributionUrl=`grep "distributionUrl" "$MAVEN_WRAPPER_PROPERTIES" | sed 's/distributionUrl=//'`
+
+# Derive the local path from the URL
+MAVEN_HOME="${HOME}/.m2/wrapper/dists/apache-maven-3.9.6-bin"
+MAVEN_EXE="$MAVEN_HOME/apache-maven-3.9.6/bin/mvn"
+
+if [ ! -f "$MAVEN_EXE" ]; then
+  echo "Downloading Apache Maven 3.9.6..."
+  mkdir -p "$MAVEN_HOME"
+  TMPFILE=$(mktemp /tmp/maven-download.XXXXXX.zip)
+  if command -v curl > /dev/null 2>&1; then
+    curl -sL "$distributionUrl" -o "$TMPFILE"
+  elif command -v wget > /dev/null 2>&1; then
+    wget -q "$distributionUrl" -O "$TMPFILE"
+  else
+    echo "ERROR: curl or wget is required to download Maven"
+    exit 1
+  fi
+  unzip -q "$TMPFILE" -d "$MAVEN_HOME"
+  rm "$TMPFILE"
+fi
+
+exec "$MAVEN_EXE" "$@"

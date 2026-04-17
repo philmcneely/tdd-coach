@@ -1,0 +1,5 @@
+# Generated test files — produced by running the tdd-guide skill against inputs.
+# Never commit these. The canonical expected outputs live in tests/expected/typescript/.
+# The LLM judge (scripts/llm_judge.py) compares skill output against those expected files.
+*.test.ts
+*.spec.ts
