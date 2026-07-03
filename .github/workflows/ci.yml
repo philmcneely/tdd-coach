@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  scripts:
+    name: Compile and unit-test scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+
+      - name: Compile all Python scripts
+        run: python -m py_compile scripts/*.py tests/judge/llm_judge.py
+
+      - name: Run unit tests for scripts/
+        run: |
+          pip install pytest
+          python -m pytest tests/unit -q
+
+  python-harness:
+    name: Run expected Python suite against harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+
+      - name: Run source-backed expected tests
+        run: |
+          pip install pytest
+          cp tests/expected/python/test_discount_service.py tests/projects/python/tests/
+          cd tests/projects/python
+          python -m pytest -q
+
+      - name: Verify spec-only expected tests are RED, not ImportError
+        run: |
+          cp tests/expected/python/test_rate_limiter.py tests/projects/python/tests/
+          cd tests/projects/python
+          python -m pytest tests/test_rate_limiter.py --collect-only -q
