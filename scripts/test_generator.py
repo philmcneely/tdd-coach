@@ -5,6 +5,8 @@ Generates test cases from requirements, user stories, API specs, and code analys
 Supports multiple testing frameworks with intelligent test scaffolding.
 """
 
+import ast
+import re
 from typing import Dict, List, Any, Optional
 from enum import Enum
 
@@ -197,6 +199,8 @@ class TestGenerator:
             return self._generate_junit_stub(test_case)
         elif self.framework == TestFramework.VITEST:
             return self._generate_vitest_stub(test_case)
+        elif self.framework == TestFramework.MOCHA:
+            return self._generate_mocha_stub(test_case)
         else:
             return self._generate_generic_stub(test_case)
 
@@ -299,6 +303,30 @@ describe('{{Feature Name}}', () => {{
 """
         return stub.strip()
 
+    def _generate_mocha_stub(self, test_case: Dict[str, Any]) -> str:
+        """Generate Mocha + Chai test stub."""
+        name = test_case.get("name", "test")
+        description = test_case.get("description", "")
+
+        stub = f"""
+describe('{{Feature Name}}', () => {{
+  it('{name}', () => {{
+    // {description}
+
+    // Arrange
+    // TODO: Set up test data and dependencies
+
+    // Act
+    // TODO: Execute the code under test
+
+    // Assert
+    // TODO: Verify expected behavior
+    expect(true).to.equal(true); // Replace with actual assertion
+  }});
+}});
+"""
+        return stub.strip()
+
     def _generate_generic_stub(self, test_case: Dict[str, Any]) -> str:
         """Generate generic test stub."""
         name = test_case.get("name", "test")
@@ -337,6 +365,8 @@ describe('{{Feature Name}}', () => {{
             return self._generate_junit_file(module_name, cases)
         elif self.framework == TestFramework.VITEST:
             return self._generate_vitest_file(module_name, cases)
+        elif self.framework == TestFramework.MOCHA:
+            return self._generate_mocha_file(module_name, cases)
         else:
             return ""
 
@@ -394,6 +424,21 @@ import static org.junit.jupiter.api.Assertions.*;
         stubs = []
         for test_case in test_cases:
             stubs.append(self._generate_vitest_stub(test_case))
+
+        return imports + "\n\n".join(stubs)
+
+    def _generate_mocha_file(
+        self, module_name: str, test_cases: List[Dict[str, Any]]
+    ) -> str:
+        """Generate complete Mocha + Chai test file."""
+        imports = (
+            f"import {{ expect }} from 'chai';\n"
+            f"import {{ {module_name} }} from '../{module_name}';\n\n"
+        )
+
+        stubs = []
+        for test_case in test_cases:
+            stubs.append(self._generate_mocha_stub(test_case))
 
         return imports + "\n\n".join(stubs)
 
@@ -466,6 +511,174 @@ import static org.junit.jupiter.api.Assertions.*;
         return False
 
 
+def _to_snake_case(name: str) -> str:
+    """Convert camelCase / PascalCase identifiers to snake_case."""
+    step1 = re.sub(r"(.)([A-Z][a-z]+)", r"\1_\2", name)
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", step1).lower()
+
+
+def _extract_python_units(source_code: str) -> List[Dict[str, Any]]:
+    """Extract public functions and methods from Python source using ast."""
+    units = []
+    tree = ast.parse(source_code)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if not item.name.startswith("_"):
+                        units.append(
+                            {"name": item.name, "kind": "method", "class": node.name}
+                        )
+
+    class_method_names = {(u["class"], u["name"]) for u in units}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not node.name.startswith("_"):
+                if not any(name == node.name for _, name in class_method_names):
+                    units.append({"name": node.name, "kind": "function", "class": None})
+
+    return units
+
+
+_JS_KEYWORDS = {
+    "if",
+    "for",
+    "while",
+    "switch",
+    "catch",
+    "return",
+    "constructor",
+    "function",
+    "typeof",
+    "new",
+    "else",
+    "do",
+    "try",
+    "await",
+    "yield",
+}
+
+
+def _extract_js_ts_units(source_code: str) -> List[Dict[str, Any]]:
+    """Extract functions and class methods from JavaScript/TypeScript source."""
+    units = []
+    seen = set()
+
+    def add(name: str, kind: str, class_name: Optional[str] = None) -> None:
+        if name in _JS_KEYWORDS or name.startswith(("_", "#")) or name in seen:
+            return
+        seen.add(name)
+        units.append({"name": name, "kind": kind, "class": class_name})
+
+    # Named function declarations: function foo(...) / export async function foo(...)
+    for match in re.finditer(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", source_code):
+        add(match.group(1), "function")
+
+    # Arrow / function expressions assigned to const/let/var
+    for match in re.finditer(
+        r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::\s*[\w<>\[\], .|]+)?\s*=>",
+        source_code,
+    ):
+        add(match.group(1), "function")
+
+    # Class methods: indented `name(args) {` optionally preceded by modifiers,
+    # excluding private members and control-flow keywords
+    for class_match in re.finditer(r"\bclass\s+([A-Za-z_$][\w$]*)[^{]*\{", source_code):
+        class_name = class_match.group(1)
+        body_start = class_match.end()
+        for match in re.finditer(
+            r"^\s+(?:(?:public|protected|static|async|override|readonly)\s+)*"
+            r"([A-Za-z_$][\w$]*)\s*(?:<[^>]*>)?\([^)]*\)\s*(?::\s*[^{;]+)?\{",
+            source_code[body_start:],
+            re.MULTILINE,
+        ):
+            add(match.group(1), "method", class_name)
+
+    return units
+
+
+def _extract_java_units(source_code: str) -> List[Dict[str, Any]]:
+    """Extract public/protected methods from Java source."""
+    units = []
+    seen = set()
+
+    class_match = re.search(r"\bclass\s+(\w+)", source_code)
+    class_name = class_match.group(1) if class_match else None
+
+    for match in re.finditer(
+        r"\b(?:public|protected)\s+(?:static\s+|final\s+|synchronized\s+)*"
+        r"[\w<>\[\], ?]+\s+(\w+)\s*\(",
+        source_code,
+    ):
+        name = match.group(1)
+        # Skip constructors (name matches class) and duplicates from overloads
+        if name == class_name or name in seen:
+            continue
+        seen.add(name)
+        units.append({"name": name, "kind": "method", "class": class_name})
+
+    return units
+
+
+def extract_testable_units(source_code: str, language: str) -> List[Dict[str, Any]]:
+    """
+    Extract testable functions/methods from source code.
+
+    Args:
+        source_code: Raw source file content
+        language: Programming language (python, typescript, javascript, java)
+
+    Returns:
+        List of units: {'name': str, 'kind': 'function'|'method', 'class': str|None}
+    """
+    if language == "python":
+        return _extract_python_units(source_code)
+    elif language in ("typescript", "javascript"):
+        return _extract_js_ts_units(source_code)
+    elif language == "java":
+        return _extract_java_units(source_code)
+    return []
+
+
+def build_test_cases_for_units(units: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Build test case specifications (happy path + error case) for extracted units.
+
+    Args:
+        units: Testable units from extract_testable_units()
+
+    Returns:
+        List of test case specifications consumable by TestGenerator
+    """
+    test_cases = []
+
+    for unit in units:
+        snake = _to_snake_case(unit["name"])
+        target = (
+            f"{unit['class']}.{unit['name']}" if unit.get("class") else unit["name"]
+        )
+
+        test_cases.append(
+            {
+                "name": f"should_{snake}_return_expected_result",
+                "type": "happy_path",
+                "description": f"Happy path for {target}()",
+                "priority": "P0",
+            }
+        )
+        test_cases.append(
+            {
+                "name": f"should_{snake}_handle_invalid_input",
+                "type": "error_case",
+                "description": f"Error/edge case for {target}()",
+                "priority": "P1",
+            }
+        )
+
+    return test_cases
+
+
 if __name__ == "__main__":
     import argparse
     import sys
@@ -519,19 +732,29 @@ if __name__ == "__main__":
 
     gen = TestGenerator(framework=framework_map[args.framework], language=language)
 
+    # Extract functions/methods from the source and build one happy-path and
+    # one error-case stub per unit
+    try:
+        units = extract_testable_units(source_code, language)
+    except SyntaxError as e:
+        print(f"Error: Could not parse {args.input}: {e}", file=sys.stderr)
+        sys.exit(1)
+    if not units:
+        print(
+            f"Error: No testable functions or methods found in {args.input} "
+            f"(language: {language}).",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    gen.test_cases = build_test_cases_for_units(units)
+
     # Use the module name derived from the input filename
     import os
 
     module_name = os.path.splitext(os.path.basename(args.input))[0]
 
-    # Generate a basic test file scaffold
     result = gen.generate_test_file(module_name)
-
-    if not result:
-        print(
-            f"Note: No stubs generated for framework '{args.framework}'. Check the framework name."
-        )
-        sys.exit(1)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
