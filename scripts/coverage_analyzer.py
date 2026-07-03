@@ -482,8 +482,12 @@ if __name__ == "__main__":
         sys.exit(1)
 
     analyzer = CoverageAnalyzer()
-    fmt = args.format or analyzer.detect_format(content)
-    analyzer.parse_coverage_report(content, fmt)
+    try:
+        fmt = args.format or analyzer.detect_format(content)
+        analyzer.parse_coverage_report(content, fmt)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
     summary = analyzer.calculate_summary()
     gaps = analyzer.identify_gaps(args.threshold)
     recommendations = analyzer.generate_recommendations()
