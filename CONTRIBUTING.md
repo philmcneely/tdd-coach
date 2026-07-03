@@ -10,8 +10,8 @@ Contributions are welcome -- bug fixes, new framework plugins, improved examples
 
 2. **Clone your fork:**
    ```bash
-   git clone https://github.com/<your-username>/tdd-coach-public.git
-   cd tdd-coach-public
+   git clone https://github.com/<your-username>/tdd-coach.git
+   cd tdd-coach
    ```
 
 3. **Create a short-lived branch** off `main`:
@@ -27,8 +27,8 @@ Contributions are welcome -- bug fixes, new framework plugins, improved examples
    ```
 
 6. **Open a Pull Request** on GitHub:
-   - Source: `<your-username>/tdd-coach-public:<your-branch>`
-   - Target: `philmcneely/tdd-coach-public:main`
+   - Source: `<your-username>/tdd-coach:<your-branch>`
+   - Target: `philmcneely/tdd-coach:main`
    - Title: short description of what changed and why
    - Delete the branch after merge
 

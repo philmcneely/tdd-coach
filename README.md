@@ -21,17 +21,9 @@ A Claude Code skill for generating tests, guiding red-green-refactor cycles, ana
 
 ## Installation
 
-### From GitHub (recommended)
-
 ```bash
-claude skill install philmcneely/tdd-coach-public
-```
-
-### Manual install
-
-```bash
-git clone https://github.com/philmcneely/tdd-coach-public.git
-cp -r tdd-coach-public ~/.claude/skills/tdd-coach
+git clone https://github.com/philmcneely/tdd-coach.git
+cp -r tdd-coach ~/.claude/skills/tdd-coach
 ```
 
 ### Verify
@@ -148,7 +140,7 @@ If your team finds the generated output too noisy, two flags in `.tdd-coach.json
 ## File structure
 
 ```
-tdd-coach-public/
+tdd-coach/
 ├── SKILL.md                    <- Claude Code skill definition (the brain)
 ├── README.md                   <- This file
 ├── HOW_TO_USE.md               <- Detailed usage examples
@@ -170,10 +162,8 @@ tdd-coach-public/
 │   ├── coverage_analyzer.py
 │   ├── metrics_calculator.py
 │   ├── framework_adapter.py
-│   ├── tdd_workflow.py
 │   ├── fixture_generator.py
-│   ├── format_detector.py
-│   └── output_formatter.py
+│   └── format_detector.py
 │
 └── tests/                      <- Skill test suite
     ├── inputs/

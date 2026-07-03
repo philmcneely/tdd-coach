@@ -1,0 +1,19 @@
+{
+  "language": "typescript",
+  "framework": "jest",
+  "variant": null,
+  "assertionLibrary": null,
+  "mockLibrary": null,
+  "coverageThreshold": 80,
+  "coverageReporter": "lcov",
+  "coverageOutputPath": "coverage/lcov.info",
+  "testFilePattern": "**/*.test.ts",
+  "testDirectory": "tests",
+  "conventions": {
+    "namingStyle": "should_outcome_when_condition",
+    "groupingStyle": "describe-it"
+  },
+  "doubleComments": true,
+  "verbose": true,
+  "skipFrameworks": []
+}

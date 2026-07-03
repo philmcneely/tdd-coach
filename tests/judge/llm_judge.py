@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-llm_judge.py — Meta-judge for tdd-guide skill expected output files.
+llm_judge.py — Meta-judge for tdd-coach skill expected output files.
 
 Reads checklist criteria from tests/TESTING.md for a given test case ID,
 reads the corresponding expected output file, then asks Claude to score
@@ -355,7 +355,7 @@ def print_summary_table(results: list) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="LLM judge: validate tdd-guide expected output files against TESTING.md criteria.",
+        description="LLM judge: validate tdd-coach expected output files against TESTING.md criteria.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent("""\
             Examples:

@@ -3,7 +3,7 @@ name: "tdd-coach"
 description: "Test-driven development skill for engineering teams. Activates when the user wants to write tests, practice TDD, generate unit or integration tests, analyze coverage reports, review test quality, generate fixtures or mocks, or work through a red-green-refactor cycle. Also activates when the user pastes acceptance criteria, a user story, or Jira ticket text and wants executable tests derived from it — no Jira API needed. Supports Jest, Vitest, Mocha+Chai, Pytest, JUnit 4, JUnit 5, Spring Boot test slices, and Playwright component tests. Framework and language are auto-detected; no configuration required to start."
 ---
 
-# TDD Guide
+# TDD Coach
 
 A plugin-based TDD skill. The root file (this one) handles detection and routing. Per-framework patterns live in `frameworks/<name>/SKILL.md` and are loaded automatically based on your project.
 
@@ -924,7 +924,6 @@ The `scripts/` directory contains Python CLI tools. All use stdlib only — no p
 |---|---|---|
 | `test_generator.py` | Generate test stubs from a source file or pasted code | `python scripts/test_generator.py --input src/auth/login.py --framework pytest` |
 | `coverage_analyzer.py` | Parse LCOV / JSON / XML reports and classify gaps P0/P1/P2 | `python scripts/coverage_analyzer.py --report coverage/lcov.info --threshold 80` |
-| `tdd_workflow.py` | Phase-specific TDD guidance (red / green / refactor) | `python scripts/tdd_workflow.py --phase red --test tests/test_auth.py` |
 | `fixture_generator.py` | Generate typed test fixtures with boundary values | `python scripts/fixture_generator.py --entity User --count 5 --output fixtures/users.json` |
 | `metrics_calculator.py` | Score a test file on isolation, assertions, naming, determinism | `python scripts/metrics_calculator.py --file tests/test_auth.py` |
 | `framework_adapter.py` | Output framework-specific imports and test file structure | `python scripts/framework_adapter.py --framework jest --language typescript` |
