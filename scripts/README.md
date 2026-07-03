@@ -53,37 +53,40 @@ python scripts/fixture_generator.py --entity Order --count 5 --seed 42 --output 
 
 ---
 
-### `format_detector.py` — detect test/coverage report format
+### `format_detector.py` — detect language and test framework
 
-Auto-detects the format of a coverage or test-results file (LCOV, JSON, XML, JUnit XML, etc.).
+Detects the programming language and testing framework of a source file, or samples up to 10 source files when given a directory.
 
 ```bash
-python scripts/format_detector.py --file coverage/lcov.info
+python scripts/format_detector.py --input src/auth/login.py
+python scripts/format_detector.py --input src/ --output json
 ```
 
 **Arguments:**
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--file` | *(required)* | File whose format you want to detect |
+| `--input` | *(required)* | File or directory to inspect |
+| `--output` | `text` | Output format: `text` \| `json` |
 
 ---
 
-### `framework_adapter.py` — translate between framework patterns
+### `framework_adapter.py` — emit framework-specific imports and structure
 
-Adapts test patterns from one framework to another (e.g. JUnit 5 → JUnit 4 annotation substitutions).
+Outputs the import block or test file structure template for a given framework and language combination.
 
 ```bash
-python scripts/framework_adapter.py --from junit5 --to junit4 --file CartServiceTest.java
+python scripts/framework_adapter.py --framework jest --language typescript
+python scripts/framework_adapter.py --framework junit --language java --output structure
 ```
 
 **Arguments:**
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--from` | *(required)* | Source framework |
-| `--to` | *(required)* | Target framework |
-| `--file` | *(required)* | Input test file |
+| `--framework` | *(required)* | One of: `jest` \| `vitest` \| `pytest` \| `junit` \| `testng` \| `mocha` |
+| `--language` | *(required)* | One of: `typescript` \| `javascript` \| `python` \| `java` |
+| `--output` | `imports` | What to emit: `imports` \| `structure` |
 
 ---
 
@@ -107,32 +110,21 @@ python scripts/metrics_calculator.py --file tests/test_cart.py --output json
 
 ### `test_generator.py` — scaffold tests from a source file
 
-Reads a source file and generates test scaffolding (class + method stubs) for each public method found.
+Reads a source file, extracts its public functions and methods (Python via `ast`; TypeScript/JavaScript/Java via pattern matching), and generates a test file with a happy-path and an error-case stub per unit.
 
 ```bash
-python scripts/test_generator.py --source src/main/java/CartService.java --framework junit5
-python scripts/test_generator.py --source src/cart.py --framework pytest
+python scripts/test_generator.py --input src/main/java/CartService.java --framework junit
+python scripts/test_generator.py --input src/cart.py --framework pytest
 ```
 
 **Arguments:**
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--source` | *(required)* | Source file to generate tests for |
-| `--framework` | auto-detected | Target framework |
+| `--input` | *(required)* | Source file to generate tests for |
+| `--framework` | *(required)* | One of: `jest` \| `vitest` \| `pytest` \| `junit` \| `mocha` |
+| `--language` | from file extension | Language override: `typescript` \| `javascript` \| `python` \| `java` |
 | `--output` | stdout | Write generated test to this file |
-
----
-
-### `tdd_workflow.py` — library module (not a standalone CLI)
-
-Internal module that tracks TDD cycle phase (RED → GREEN → REFACTOR) and workflow state. Imported by other scripts. Not intended to be run directly.
-
----
-
-### `output_formatter.py` — library module (not a standalone CLI)
-
-Internal formatting utilities (text tables, JSON pretty-print, YAML serialisation). Imported by other scripts. Not intended to be run directly.
 
 ---
 
